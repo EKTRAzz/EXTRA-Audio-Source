@@ -1,3 +1,17 @@
+[package]
+name = "extra-audio"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Offline parametric EQ and WAV renderer for the EXTRA Audio preset"
+publish = false
+
+[dependencies]
+hound = "=3.5.1"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "=0.54.0", features = ["Win32_Media_Audio", "Win32_System_Com"] }
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
