@@ -1,0 +1,40 @@
+name: Build EXTRA Audio
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-x64:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust
+        run: rustup toolchain install 1.85.1 --profile minimal --component rustfmt --component clippy --target x86_64-pc-windows-msvc
+      - name: Check formatting
+        run: cargo +1.85.1 fmt --all -- --check
+      - name: Lint
+        run: cargo +1.85.1 clippy --locked --all-targets --target x86_64-pc-windows-msvc -- -D warnings
+      - name: Run tests
+        run: cargo +1.85.1 test --locked --target x86_64-pc-windows-msvc
+      - name: Build release
+        run: cargo +1.85.1 build --release --locked --target x86_64-pc-windows-msvc
+      - name: Smoke test preset
+        run: .\target\x86_64-pc-windows-msvc\release\extra-audio.exe check .\snippet.txt 48000
+      - name: Stage files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/target/release | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/extra-audio.exe dist/target/release/
+          Copy-Item snippet.txt,README.md,PLAN.md,UI-Reference.webp dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EXTRA-Audio-Windows-x64
+          path: dist/
+          if-no-files-found: error
